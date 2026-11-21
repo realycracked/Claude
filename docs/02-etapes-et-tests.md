@@ -1,5 +1,10 @@
 # 02 – Construire et tester par étapes
 
+> **Tests automatiques** : avant de tester à la main, `python3 tools/simulateur/run.py` joue une
+> partie complète du jeu (combat, tapis, compagnons, boutique, interface, multijoueur, sauvegarde)
+> dans un simulateur des API Roblox, en 4 configurations. Voir `tools/simulateur/README.md`.
+> Les étapes ci-dessous restent la vérification de référence dans Studio (rendu, physique, réseau réel).
+
 Le projet complet est fourni, mais il a été pensé pour être **vérifié étape par étape**.
 Chaque étape indique ce qui doit marcher et comment le tester. Si une étape échoue, la
 suite ne fonctionnera pas : corrige-la avant de continuer (voir `04-depannage.md`).

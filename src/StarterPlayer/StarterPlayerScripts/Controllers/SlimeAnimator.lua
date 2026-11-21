@@ -3,7 +3,9 @@
 	Emplacement : StarterPlayer > StarterPlayerScripts > Controllers > SlimeAnimator
 
 	Anime tous les slimes côté client (zéro trafic réseau) :
-	- respiration (le corps gonfle et s'aplatit doucement)
+	- sauts : arc dessiné localement d'après les attributs HopFrom / HopTo / HopStart posés
+	  par le serveur, étirement en l'air et écrasement à l'atterrissage
+	- respiration (le corps gonfle et s'aplatit doucement, le bas reste collé au sol)
 	- clignement des yeux
 	- coup reçu : flash blanc + compression (détecté par la baisse de l'attribut Health)
 	- mort : le slime rétrécit et disparaît (attribut Alive = false)
@@ -52,7 +54,7 @@ local function initState(model)
 	return state
 end
 
-local function update(model, state, now, dt, cameraPosition)
+local function update(model, state, now, serverNow, dt, cameraPosition)
 	local body = state.Body
 	if not body.Parent then
 		return
@@ -77,6 +79,42 @@ local function update(model, state, now, dt, cameraPosition)
 	state.Flash = math.max(0, state.Flash - dt * 6)
 	state.Squash = math.max(0, state.Squash - dt * 5)
 
+	-- Position "vraie" : la dernière position envoyée par le serveur (on la distingue
+	-- de celle que l'animation écrit elle-même à chaque image)
+	local current = body.CFrame
+	if state.LastWritten == nil or current ~= state.LastWritten then
+		state.ServerCFrame = current
+	end
+	local baseCFrame = state.ServerCFrame
+
+	-- Saut annoncé par le serveur : on dessine l'arc localement
+	local air = 0
+	local hopStart = model:GetAttribute("HopStart")
+	local hopFrom = model:GetAttribute("HopFrom")
+	local hopTo = model:GetAttribute("HopTo")
+	if hopStart and hopFrom and hopTo and not state.DeathStart then
+		local duration = model:GetAttribute("HopDuration") or 0.5
+		local progress = (serverNow - hopStart) / duration
+		local flat = Vector3.new(hopTo.X - hopFrom.X, 0, hopTo.Z - hopFrom.Z)
+		local rotation = baseCFrame.Rotation
+		if flat.Magnitude > 0.05 then
+			rotation = CFrame.lookAt(Vector3.zero, flat).Rotation
+		end
+		if progress >= 0 and progress < 1 then
+			air = math.sin(progress * math.pi)
+			baseCFrame = CFrame.new(hopFrom:Lerp(hopTo, progress) + Vector3.new(0, air * (model:GetAttribute("HopHeight") or 1), 0)) * rotation
+		elseif progress >= 1 then
+			if state.LandedHop ~= hopStart then
+				state.LandedHop = hopStart
+				state.Squash = math.max(state.Squash, 0.55) -- écrasement à l'atterrissage
+			end
+			-- L'atterrissage du serveur peut arriver un peu plus tard (latence) : on reste à l'arrivée
+			if progress < 3 and (baseCFrame.Position - hopTo).Magnitude > 0.5 then
+				baseCFrame = CFrame.new(hopTo) * rotation
+			end
+		end
+	end
+
 	if now >= state.NextBlink then
 		state.BlinkUntil = now + 0.12
 		state.NextBlink = now + random:NextNumber(2, 5)
@@ -84,8 +122,8 @@ local function update(model, state, now, dt, cameraPosition)
 	local blinking = now < state.BlinkUntil
 
 	local breathe = math.sin((now + state.Phase) * 3)
-	local sx = 1 + 0.035 * breathe + 0.22 * state.Squash
-	local sy = 1 - 0.05 * breathe - 0.38 * state.Squash
+	local sx = 1 + 0.035 * breathe + 0.22 * state.Squash - 0.1 * air
+	local sy = 1 - 0.05 * breathe - 0.38 * state.Squash + 0.18 * air
 
 	local deathProgress = 0
 	if state.DeathStart then
@@ -96,6 +134,12 @@ local function update(model, state, now, dt, cameraPosition)
 	end
 	sx = math.max(sx, 0.02)
 	sy = math.max(sy, 0.02)
+
+	-- Le bas du slime reste collé au sol quand il s'écrase ou rétrécit
+	local sink = state.BaseSize.Y * (1 - sy) / 2
+	local visual = baseCFrame * CFrame.new(0, -sink, 0)
+	body.CFrame = visual
+	state.LastWritten = visual
 
 	body.Size = Vector3.new(state.BaseSize.X * sx, state.BaseSize.Y * sy, state.BaseSize.Z * sx)
 	body.Color = state.BaseColor:Lerp(WHITE, state.Flash)
@@ -136,6 +180,7 @@ function SlimeAnimator.Init()
 			return
 		end
 		local now = os.clock()
+		local serverNow = workspace:GetServerTimeNow()
 		local cameraPosition = camera.CFrame.Position
 		for _, model in ipairs(slimes:GetChildren()) do
 			local state = states[model]
@@ -144,7 +189,7 @@ function SlimeAnimator.Init()
 				states[model] = state
 			end
 			if state then
-				update(model, state, now, dt, cameraPosition)
+				update(model, state, now, serverNow, dt, cameraPosition)
 			end
 		end
 	end)

@@ -315,7 +315,8 @@ local function buildHUD()
 			DarkColor = C.RedDark,
 			Size = UDim2.fromOffset(120, 120),
 			AnchorPoint = Vector2.new(1, 1),
-			Position = UDim2.new(1, -28, 1, -40),
+			-- Au-dessus du bouton Saut tactile de Roblox (en bas à droite)
+			Position = UDim2.new(1, -40, 1, -210),
 			Radius = 60,
 		}, nil)
 		attack.AutoButtonColor = true
@@ -323,14 +324,27 @@ local function buildHUD()
 			icon(attack, "Attack", { Size = UDim2.fromOffset(64, 64), Position = UDim2.new(0.5, -32, 0, 14), ZIndex = 2 })
 			label(attack, { Text = "ATTAQUE", Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 82), ZIndex = 2 }, 2)
 		end
+		-- On suit le doigt qui a appuyé : s'il glisse hors du bouton avant d'être levé,
+		-- l'attaque s'arrête quand même (InputEnded global de UserInputService).
+		local activeInput = nil
 		attack.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+				activeInput = input
 				CombatController.SetHolding(true)
 			end
 		end)
+		local function release()
+			activeInput = nil
+			CombatController.SetHolding(false)
+		end
 		attack.InputEnded:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-				CombatController.SetHolding(false)
+				release()
+			end
+		end)
+		UserInputService.InputEnded:Connect(function(input)
+			if activeInput ~= nil and input == activeInput then
+				release()
 			end
 		end)
 	end
@@ -356,6 +370,10 @@ function UIController.Toast(message, color)
 	task.delay(3, function()
 		TweenService:Create(toast, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
 		TweenService:Create(text, TweenInfo.new(0.4), { TextTransparency = 1 }):Play()
+		local textStroke = text:FindFirstChildOfClass("UIStroke")
+		if textStroke then
+			TweenService:Create(textStroke, TweenInfo.new(0.4), { Transparency = 1 }):Play()
+		end
 		task.wait(0.45)
 		toast:Destroy()
 	end)
@@ -374,6 +392,10 @@ local function cashPop(amount)
 		Position = UDim2.new(0, 90, 1, -175),
 		TextTransparency = 1,
 	}):Play()
+	local popStroke = pop:FindFirstChildOfClass("UIStroke")
+	if popStroke then
+		TweenService:Create(popStroke, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1 }):Play()
+	end
 	task.delay(0.9, function()
 		pop:Destroy()
 	end)
@@ -463,9 +485,12 @@ local function buildPanel()
 	footer = create("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -40, 0, 56), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 20, 1, -14), ZIndex = 11 }, panel)
 end
 
+-- Vide un conteneur en gardant ses coins arrondis
 local function clearChildren(parent)
 	for _, child in ipairs(parent:GetChildren()) do
-		child:Destroy()
+		if not child:IsA("UICorner") then
+			child:Destroy()
+		end
 	end
 end
 

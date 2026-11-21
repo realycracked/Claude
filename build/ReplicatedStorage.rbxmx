@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Meta name="ExplicitAutoJoints">true</Meta><External>null</External><External>nil</External><Item class="Folder" referent="RBX9"><Properties><string name="Name">Config</string></Properties><Item class="ModuleScript" referent="RBX1"><Properties><string name="Name">EffectConfig</string><ProtectedString name="Source"><![CDATA[--[[
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Meta name="ExplicitAutoJoints">true</Meta><External>null</External><External>nil</External><Item class="Folder" referent="RBX00000009"><Properties><string name="Name">Config</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">EffectConfig</string><ProtectedString name="Source"><![CDATA[--[[
 	EffectConfig (ModuleScript)
 	Emplacement : ReplicatedStorage > Config > EffectConfig
 
@@ -127,7 +127,7 @@ function EffectConfig.Get(id)
 end
 
 return EffectConfig
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2"><Properties><string name="Name">EggConfig</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000002"><Properties><string name="Name">EggConfig</string><ProtectedString name="Source"><![CDATA[--[[
 	EggConfig (ModuleScript)
 	Emplacement : ReplicatedStorage > Config > EggConfig
 
@@ -347,7 +347,7 @@ function EggConfig.RollVariant(random)
 end
 
 return EggConfig
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX3"><Properties><string name="Name">GameConfig</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000003"><Properties><string name="Name">GameConfig</string><ProtectedString name="Source"><![CDATA[--[[
 	GameConfig (ModuleScript)
 	Emplacement : ReplicatedStorage > Config > GameConfig
 
@@ -356,6 +356,9 @@ return EggConfig
 ]]
 
 local GameConfig = {}
+
+-- Version du jeu (affichée dans la console au démarrage)
+GameConfig.Version = "1.0.0"
 
 -- Argent de départ d'un nouveau joueur
 GameConfig.StartCash = 0
@@ -415,7 +418,7 @@ GameConfig.Data = {
 }
 
 return GameConfig
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX4"><Properties><string name="Name">IconConfig</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000004"><Properties><string name="Name">IconConfig</string><ProtectedString name="Source"><![CDATA[--[[
 	IconConfig (ModuleScript)
 	Emplacement : ReplicatedStorage > Config > IconConfig
 
@@ -495,7 +498,7 @@ function IconConfig.HasImage(name)
 end
 
 return IconConfig
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX5"><Properties><string name="Name">MapConfig</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000005"><Properties><string name="Name">MapConfig</string><ProtectedString name="Source"><![CDATA[--[[
 	MapConfig (ModuleScript)
 	Emplacement : ReplicatedStorage > Config > MapConfig
 
@@ -552,7 +555,7 @@ MapConfig.Clouds = {
 }
 
 return MapConfig
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX6"><Properties><string name="Name">RankConfig</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000006"><Properties><string name="Name">RankConfig</string><ProtectedString name="Source"><![CDATA[--[[
 	RankConfig (ModuleScript)
 	Emplacement : ReplicatedStorage > Config > RankConfig
 
@@ -595,7 +598,7 @@ function RankConfig.GetNextRank(totalEarned)
 end
 
 return RankConfig
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7"><Properties><string name="Name">SlimeConfig</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000007"><Properties><string name="Name">SlimeConfig</string><ProtectedString name="Source"><![CDATA[--[[
 	SlimeConfig (ModuleScript)
 	Emplacement : ReplicatedStorage > Config > SlimeConfig
 
@@ -732,7 +735,7 @@ function SlimeConfig.Get(id)
 end
 
 return SlimeConfig
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX8"><Properties><string name="Name">SwordConfig</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000008"><Properties><string name="Name">SwordConfig</string><ProtectedString name="Source"><![CDATA[--[[
 	SwordConfig (ModuleScript)
 	Emplacement : ReplicatedStorage > Config > SwordConfig
 
@@ -851,7 +854,7 @@ function SwordConfig.Get(id)
 end
 
 return SwordConfig
-]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBX14"><Properties><string name="Name">Shared</string></Properties><Item class="ModuleScript" referent="RBX10"><Properties><string name="Name">CombatMath</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBX0000000E"><Properties><string name="Name">Shared</string></Properties><Item class="ModuleScript" referent="RBX0000000A"><Properties><string name="Name">CombatMath</string><ProtectedString name="Source"><![CDATA[--[[
 	CombatMath (ModuleScript)
 	Emplacement : ReplicatedStorage > Shared > CombatMath
 
@@ -951,7 +954,7 @@ function CombatMath.GetEggAttack(item)
 end
 
 return CombatMath
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX11"><Properties><string name="Name">EggBuilder</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000B"><Properties><string name="Name">EggBuilder</string><ProtectedString name="Source"><![CDATA[--[[
 	EggBuilder (ModuleScript)
 	Emplacement : ReplicatedStorage > Shared > EggBuilder
 
@@ -1027,6 +1030,8 @@ function EggBuilder.Build(rarityId, variantId, scale)
 
 	local model = Instance.new("Model")
 	model.Name = "Egg"
+	-- Le modèle arrive entier chez le client (StreamingEnabled)
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 
 	local height = EggBuilder.GetHeight(scale)
 	local hitbox = newPart("Hitbox", Vector3.new(2.3 * scale, height, 2.3 * scale), bodyColor, Enum.Material.SmoothPlastic, model)
@@ -1067,7 +1072,7 @@ function EggBuilder.Build(rarityId, variantId, scale)
 		elseif shell:IsA("Model") then
 			local _, modelSize = shell:GetBoundingBox()
 			local factor = height / math.max(modelSize.Y, 0.01)
-			shell:ScaleTo(factor)
+			shell:ScaleTo(shell:GetScale() * factor)
 			for _, part in ipairs(shell:GetDescendants()) do
 				if part:IsA("BasePart") then
 					part.Anchored = true
@@ -1348,7 +1353,7 @@ function EggBuilder.AddLabel(model, rarityId, variantId, price)
 end
 
 return EggBuilder
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX12"><Properties><string name="Name">Remotes</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000C"><Properties><string name="Name">Remotes</string><ProtectedString name="Source"><![CDATA[--[[
 	Remotes (ModuleScript)
 	Emplacement : ReplicatedStorage > Shared > Remotes
 
@@ -1412,7 +1417,7 @@ function Remotes.Get(name)
 end
 
 return Remotes
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX13"><Properties><string name="Name">Util</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000D"><Properties><string name="Name">Util</string><ProtectedString name="Source"><![CDATA[--[[
 	Util (ModuleScript)
 	Emplacement : ReplicatedStorage > Shared > Util
 
@@ -1482,4 +1487,4 @@ function Util.Reconcile(data, template)
 end
 
 return Util
-]]></ProtectedString></Properties></Item></Item></roblox>
+]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBX00000011"><Properties><string name="Name">Assets</string></Properties><Item class="Folder" referent="RBX0000000F"><Properties><string name="Name">TreeModels</string></Properties></Item><Item class="Folder" referent="RBX00000010"><Properties><string name="Name">EggMeshes</string></Properties></Item></Item></roblox>

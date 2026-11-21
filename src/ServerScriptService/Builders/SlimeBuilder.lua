@@ -49,6 +49,8 @@ function SlimeBuilder.Build(def)
 	local look = SlimeConfig.GetLook(def.Id)
 	local model = Instance.new("Model")
 	model.Name = def.Name
+	-- Le modèle arrive entier chez le client (StreamingEnabled) : les animations voient toutes les pièces
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 
 	-- Corps gélatineux : enveloppe translucide + cœur plus foncé
 	local body = newPart("Body", SlimeBuilder.GetBodySize(def), def.Color, model)

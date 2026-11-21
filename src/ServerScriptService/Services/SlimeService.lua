@@ -51,16 +51,17 @@ local function hop(state)
 		rotation = CFrame.lookAt(Vector3.zero, flat).Rotation
 	end
 
+	-- Le serveur annonce le saut (attributs) ; chaque client dessine l'arc (SlimeAnimator).
+	-- Le serveur ne déplace le modèle qu'une fois, à l'atterrissage : très peu de trafic réseau.
 	local duration = 0.5
-	local startTime = os.clock()
-	while state.Alive and model.Parent do
-		local progress = math.min((os.clock() - startTime) / duration, 1)
-		local position = startPosition:Lerp(target, progress) + Vector3.new(0, math.sin(progress * math.pi) * def.Size * 0.45, 0)
-		model:PivotTo(CFrame.new(position) * rotation)
-		if progress >= 1 then
-			break
-		end
-		RunService.Heartbeat:Wait()
+	model:SetAttribute("HopFrom", startPosition)
+	model:SetAttribute("HopTo", target)
+	model:SetAttribute("HopHeight", def.Size * 0.45)
+	model:SetAttribute("HopDuration", duration)
+	model:SetAttribute("HopStart", workspace:GetServerTimeNow())
+	task.wait(duration)
+	if state.Alive and model.Parent then
+		model:PivotTo(CFrame.new(target) * rotation)
 	end
 	state.NextHop = os.clock() + def.HopInterval * random:NextNumber(0.7, 1.4)
 	state.Hopping = false

@@ -102,9 +102,17 @@ Builders : `MapBuilder` (sol, chemins, zones, arbres, rochers, tapis, spawn, lum
 
 ## Flux principaux
 
-**Achat d'un œuf** : prompt déclenché → `ConveyorService.tryBuy` → `Sold = true` immédiatement
-→ vérifs → `SpendCash` → `InventoryService.AddEgg` (équipe automatiquement s'il reste une place)
+**Achat d'un œuf** : prompt déclenché chez le client → `ConveyorController` envoie
+`Request("BuyEgg", { egg })` → `ConveyorService.tryBuy` → `Sold = true` immédiatement
+→ vérifs (distance recalculée d'après l'heure d'apparition, argent) → `SpendCash`
+→ `InventoryService.AddEgg` (équipe automatiquement s'il reste une place)
 → `CompanionService.Refresh` → `PlayerService.Push` → le client met l'interface à jour.
+Les œufs ne bougent que chez les clients ; `tryBuy` ne fait aucune pause, donc un œuf ne peut
+être acheté qu'une fois.
+
+**Sauts des slimes** : `SlimeService` pose les attributs `HopFrom`, `HopTo`, `HopHeight`,
+`HopDuration`, `HopStart` (heure serveur) puis ne déplace le modèle qu'à l'atterrissage ;
+`SlimeAnimator` dessine l'arc chez chaque client.
 
 **Coup d'épée** : clic → `CombatController` choisit le slime le plus proche à portée → animation
 locale → `Attack:FireServer` → `CombatService.onAttack` vérifie cadence / portée / cible →

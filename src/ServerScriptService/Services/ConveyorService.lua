@@ -22,6 +22,7 @@ local Util = require(ReplicatedStorage.Shared.Util)
 local DataService = require(ServerScriptService.Services.DataService)
 local PlayerService = require(ServerScriptService.Services.PlayerService)
 local InventoryService = require(ServerScriptService.Services.InventoryService)
+local RequestRouter = require(ServerScriptService.Services.RequestRouter)
 
 local ConveyorService = {}
 
@@ -46,20 +47,24 @@ function ConveyorService.GetEggPosition(model)
 	return start + direction * conf.Speed * elapsed
 end
 
+-- Achat d'un œuf. Aucune attente (yield) dans cette fonction : elle s'exécute d'un bloc,
+-- donc deux joueurs ne peuvent jamais obtenir le même œuf. Retourne true si l'achat a réussi.
 local function tryBuy(player, model)
 	if not model.Parent then
-		return
+		PlayerService.Notify(player, "Trop tard, cet œuf a disparu !", Color3.fromRGB(255, 120, 120))
+		return false
 	end
 	-- Réservation immédiate : le premier arrivé gagne
 	if model:GetAttribute("Sold") then
 		PlayerService.Notify(player, "Trop tard, cet œuf vient d'être acheté !", Color3.fromRGB(255, 120, 120))
-		return
+		return false
 	end
 	model:SetAttribute("Sold", true)
 
 	local function refuse(message)
 		model:SetAttribute("Sold", false)
 		PlayerService.Notify(player, message, Color3.fromRGB(255, 120, 120))
+		return false
 	end
 
 	local profile = DataService.Get(player)
@@ -85,6 +90,7 @@ local function tryBuy(player, model)
 	model:Destroy()
 	InventoryService.AddEgg(player, rarityId, variantId)
 	PlayerService.Notify(player, "🥚 " .. EggConfig.GetDisplayName(rarityId, variantId) .. " acheté !", Color3.fromRGB(120, 255, 120))
+	return true
 end
 
 local function spawnEgg()
@@ -112,9 +118,8 @@ local function spawnEgg()
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	prompt.UIOffset = Vector2.new(0, 40)
 	prompt.Parent = model.PrimaryPart
-	prompt.Triggered:Connect(function(player)
-		tryBuy(player, model)
-	end)
+	-- Pas de prompt.Triggered ici : l'œuf ne bouge que chez les clients, donc c'est le client
+	-- (ConveyorController) qui envoie la requête "BuyEgg" ; le serveur revérifie tout.
 
 	model.Parent = eggsFolder
 
@@ -127,6 +132,15 @@ local function spawnEgg()
 end
 
 function ConveyorService.Init()
+	-- Achat demandé par le client : payload = { egg = <modèle ConveyorEgg> }
+	RequestRouter.Register("BuyEgg", function(player, payload)
+		local model = payload.egg
+		if typeof(model) ~= "Instance" or model.Parent ~= eggsFolder then
+			return false, nil
+		end
+		return tryBuy(player, model), nil
+	end)
+
 	task.spawn(function()
 		task.wait(2)
 		while true do

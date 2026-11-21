@@ -1,7 +1,20 @@
 # 00 – Installation dans Roblox Studio
 
-Deux méthodes. La méthode A (import de 3 fichiers) est la plus rapide et évite les fautes
-de frappe. La méthode B explique où va chaque script si tu préfères tout créer à la main.
+Quatre méthodes. La méthode 0 (ouvrir le lieu complet) est la plus simple. La méthode A
+(import de 3 fichiers) sert à ajouter le jeu dans un lieu existant. La méthode B explique où va
+chaque script si tu préfères tout créer à la main. La méthode C utilise Rojo.
+
+## Méthode 0 – ouvrir le lieu complet `build/SlimeEggs.rbxlx`
+
+1. Télécharge `build/SlimeEggs.rbxlx` depuis le dépôt.
+2. Roblox Studio → **File → Open from File…** → `SlimeEggs.rbxlx`.
+3. *File → Publish to Roblox* (nécessaire pour la sauvegarde), puis **Home → Game Settings →
+   Security → Enable Studio Access to API Services** → coché → Save.
+4. **Play**. Le décor est généré au lancement : en mode édition, le Workspace est vide, c'est normal.
+   Pour voir la map en mode édition, tape dans la barre de commande (*View → Command Bar*) :
+   `require(game.ServerScriptService.Builders.MapBuilder).Build()`.
+   La map générée est alors gardée par le lieu et utilisée telle quelle au lancement ;
+   supprime `Workspace.Map` pour revenir à la génération automatique.
 
 ## Méthode A – importer les fichiers `.rbxmx` (recommandée)
 
@@ -33,6 +46,7 @@ Arborescence à reproduire exactement (les noms comptent : ils sont utilisés pa
 
 ```
 ReplicatedStorage
+├─ Assets (Folder, facultatif)  ← modèles importés : TreeModels (Folder), EggMeshes (Folder)
 ├─ Config (Folder)
 │  ├─ GameConfig        (ModuleScript)
 │  ├─ EggConfig         (ModuleScript)

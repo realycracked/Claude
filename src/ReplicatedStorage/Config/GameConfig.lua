@@ -8,6 +8,9 @@
 
 local GameConfig = {}
 
+-- Version du jeu (affichée dans la console au démarrage)
+GameConfig.Version = "1.0.0"
+
 -- Argent de départ d'un nouveau joueur
 GameConfig.StartCash = 0
 

@@ -47,6 +47,8 @@ function CompanionService.Refresh(player)
 		if item then
 			local model = EggBuilder.Build(item.Rarity, item.Variant, GameConfig.Companion.Scale)
 			model.Name = "Companion_" .. eggId
+			-- Déplacé seulement chez les clients : toujours présent pour tous (StreamingEnabled)
+			model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 			model:SetAttribute("Owner", player.UserId)
 			model:SetAttribute("Slot", slot)
 			model:SetAttribute("EggId", eggId)

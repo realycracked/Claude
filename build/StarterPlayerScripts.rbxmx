@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Meta name="ExplicitAutoJoints">true</Meta><External>null</External><External>nil</External><Item class="Folder" referent="RBX39"><Properties><string name="Name">Controllers</string></Properties><Item class="ModuleScript" referent="RBX30"><Properties><string name="Name">ClientState</string><ProtectedString name="Source"><![CDATA[--[[
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Meta name="ExplicitAutoJoints">true</Meta><External>null</External><External>nil</External><Item class="Folder" referent="RBX0000002A"><Properties><string name="Name">Controllers</string></Properties><Item class="ModuleScript" referent="RBX00000021"><Properties><string name="Name">ClientState</string><ProtectedString name="Source"><![CDATA[--[[
 	ClientState (ModuleScript)
 	Emplacement : StarterPlayer > StarterPlayerScripts > Controllers > ClientState
 
@@ -59,7 +59,7 @@ function ClientState.Init()
 end
 
 return ClientState
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX31"><Properties><string name="Name">CombatController</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000022"><Properties><string name="Name">CombatController</string><ProtectedString name="Source"><![CDATA[--[[
 	CombatController (ModuleScript)
 	Emplacement : StarterPlayer > StarterPlayerScripts > Controllers > CombatController
 
@@ -179,7 +179,7 @@ function CombatController.Init()
 end
 
 return CombatController
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX32"><Properties><string name="Name">CombatVFX</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000023"><Properties><string name="Name">CombatVFX</string><ProtectedString name="Source"><![CDATA[--[[
 	CombatVFX (ModuleScript)
 	Emplacement : StarterPlayer > StarterPlayerScripts > Controllers > CombatVFX
 
@@ -224,6 +224,9 @@ local function armRotation(rigType, angle, twist)
 end
 
 local function getTrail(character)
+	if not character then
+		return nil
+	end
 	local sword = character:FindFirstChild("Sword")
 	local blade = sword and sword:FindFirstChild("Blade")
 	return blade and blade:FindFirstChild("Trail")
@@ -417,7 +420,7 @@ function CombatVFX.GetTierInterval(tierIndex)
 end
 
 return CombatVFX
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX33"><Properties><string name="Name">CompanionController</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000024"><Properties><string name="Name">CompanionController</string><ProtectedString name="Source"><![CDATA[--[[
 	CompanionController (ModuleScript)
 	Emplacement : StarterPlayer > StarterPlayerScripts > Controllers > CompanionController
 
@@ -504,18 +507,25 @@ function CompanionController.Init()
 end
 
 return CompanionController
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX34"><Properties><string name="Name">ConveyorController</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000025"><Properties><string name="Name">ConveyorController</string><ProtectedString name="Source"><![CDATA[--[[
 	ConveyorController (ModuleScript)
 	Emplacement : StarterPlayer > StarterPlayerScripts > Controllers > ConveyorController
 
 	Déplace visuellement les œufs du tapis et les lamelles du tapis.
 	La position dépend uniquement de l'heure serveur : tous les joueurs voient la même chose.
+
+	Achat : quand le joueur déclenche le ProximityPrompt d'un œuf (touche E ou bouton tactile),
+	on envoie la requête "BuyEgg" au serveur, qui revérifie la distance, l'argent et
+	qu'aucun autre joueur ne l'a déjà acheté.
 ]]
 
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GameConfig = require(ReplicatedStorage.Config.GameConfig)
 local EggAnimator = require(script.Parent.EggAnimator)
+local ClientState = require(script.Parent.ClientState)
 
 local ConveyorController = {}
 
@@ -523,6 +533,17 @@ function ConveyorController.Init()
 	local conf = GameConfig.Conveyor
 	local direction = conf.Direction.Unit
 	local eggsFolder = workspace:WaitForChild("ConveyorEggs")
+
+	ProximityPromptService.PromptTriggered:Connect(function(prompt, triggeringPlayer)
+		if triggeringPlayer ~= Players.LocalPlayer or not prompt:IsDescendantOf(eggsFolder) then
+			return
+		end
+		local model = prompt:FindFirstAncestorOfClass("Model")
+		if model and model.Parent == eggsFolder then
+			-- Le serveur affiche lui-même le résultat (message en haut de l'écran)
+			ClientState.Request("BuyEgg", { egg = model })
+		end
+	end)
 	local map = workspace:WaitForChild("Map", 30)
 	local slats = map and map:WaitForChild("Conveyor", 30) and map.Conveyor:WaitForChild("Slats", 30)
 	local slatStart = conf.Center - direction * (conf.Length / 2) + Vector3.new(0, conf.BeltHeight + 0.04, 0)
@@ -554,7 +575,7 @@ function ConveyorController.Init()
 end
 
 return ConveyorController
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX35"><Properties><string name="Name">DecorController</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000026"><Properties><string name="Name">DecorController</string><ProtectedString name="Source"><![CDATA[--[[
 	DecorController (ModuleScript)
 	Emplacement : StarterPlayer > StarterPlayerScripts > Controllers > DecorController
 
@@ -589,7 +610,7 @@ function DecorController.Init()
 end
 
 return DecorController
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX36"><Properties><string name="Name">EggAnimator</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000027"><Properties><string name="Name">EggAnimator</string><ProtectedString name="Source"><![CDATA[--[[
 	EggAnimator (ModuleScript)
 	Emplacement : StarterPlayer > StarterPlayerScripts > Controllers > EggAnimator
 
@@ -616,12 +637,14 @@ function EggAnimator.Animate(model, now)
 end
 
 return EggAnimator
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX37"><Properties><string name="Name">SlimeAnimator</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000028"><Properties><string name="Name">SlimeAnimator</string><ProtectedString name="Source"><![CDATA[--[[
 	SlimeAnimator (ModuleScript)
 	Emplacement : StarterPlayer > StarterPlayerScripts > Controllers > SlimeAnimator
 
 	Anime tous les slimes côté client (zéro trafic réseau) :
-	- respiration (le corps gonfle et s'aplatit doucement)
+	- sauts : arc dessiné localement d'après les attributs HopFrom / HopTo / HopStart posés
+	  par le serveur, étirement en l'air et écrasement à l'atterrissage
+	- respiration (le corps gonfle et s'aplatit doucement, le bas reste collé au sol)
 	- clignement des yeux
 	- coup reçu : flash blanc + compression (détecté par la baisse de l'attribut Health)
 	- mort : le slime rétrécit et disparaît (attribut Alive = false)
@@ -670,7 +693,7 @@ local function initState(model)
 	return state
 end
 
-local function update(model, state, now, dt, cameraPosition)
+local function update(model, state, now, serverNow, dt, cameraPosition)
 	local body = state.Body
 	if not body.Parent then
 		return
@@ -695,6 +718,42 @@ local function update(model, state, now, dt, cameraPosition)
 	state.Flash = math.max(0, state.Flash - dt * 6)
 	state.Squash = math.max(0, state.Squash - dt * 5)
 
+	-- Position "vraie" : la dernière position envoyée par le serveur (on la distingue
+	-- de celle que l'animation écrit elle-même à chaque image)
+	local current = body.CFrame
+	if state.LastWritten == nil or current ~= state.LastWritten then
+		state.ServerCFrame = current
+	end
+	local baseCFrame = state.ServerCFrame
+
+	-- Saut annoncé par le serveur : on dessine l'arc localement
+	local air = 0
+	local hopStart = model:GetAttribute("HopStart")
+	local hopFrom = model:GetAttribute("HopFrom")
+	local hopTo = model:GetAttribute("HopTo")
+	if hopStart and hopFrom and hopTo and not state.DeathStart then
+		local duration = model:GetAttribute("HopDuration") or 0.5
+		local progress = (serverNow - hopStart) / duration
+		local flat = Vector3.new(hopTo.X - hopFrom.X, 0, hopTo.Z - hopFrom.Z)
+		local rotation = baseCFrame.Rotation
+		if flat.Magnitude > 0.05 then
+			rotation = CFrame.lookAt(Vector3.zero, flat).Rotation
+		end
+		if progress >= 0 and progress < 1 then
+			air = math.sin(progress * math.pi)
+			baseCFrame = CFrame.new(hopFrom:Lerp(hopTo, progress) + Vector3.new(0, air * (model:GetAttribute("HopHeight") or 1), 0)) * rotation
+		elseif progress >= 1 then
+			if state.LandedHop ~= hopStart then
+				state.LandedHop = hopStart
+				state.Squash = math.max(state.Squash, 0.55) -- écrasement à l'atterrissage
+			end
+			-- L'atterrissage du serveur peut arriver un peu plus tard (latence) : on reste à l'arrivée
+			if progress < 3 and (baseCFrame.Position - hopTo).Magnitude > 0.5 then
+				baseCFrame = CFrame.new(hopTo) * rotation
+			end
+		end
+	end
+
 	if now >= state.NextBlink then
 		state.BlinkUntil = now + 0.12
 		state.NextBlink = now + random:NextNumber(2, 5)
@@ -702,8 +761,8 @@ local function update(model, state, now, dt, cameraPosition)
 	local blinking = now < state.BlinkUntil
 
 	local breathe = math.sin((now + state.Phase) * 3)
-	local sx = 1 + 0.035 * breathe + 0.22 * state.Squash
-	local sy = 1 - 0.05 * breathe - 0.38 * state.Squash
+	local sx = 1 + 0.035 * breathe + 0.22 * state.Squash - 0.1 * air
+	local sy = 1 - 0.05 * breathe - 0.38 * state.Squash + 0.18 * air
 
 	local deathProgress = 0
 	if state.DeathStart then
@@ -714,6 +773,12 @@ local function update(model, state, now, dt, cameraPosition)
 	end
 	sx = math.max(sx, 0.02)
 	sy = math.max(sy, 0.02)
+
+	-- Le bas du slime reste collé au sol quand il s'écrase ou rétrécit
+	local sink = state.BaseSize.Y * (1 - sy) / 2
+	local visual = baseCFrame * CFrame.new(0, -sink, 0)
+	body.CFrame = visual
+	state.LastWritten = visual
 
 	body.Size = Vector3.new(state.BaseSize.X * sx, state.BaseSize.Y * sy, state.BaseSize.Z * sx)
 	body.Color = state.BaseColor:Lerp(WHITE, state.Flash)
@@ -754,6 +819,7 @@ function SlimeAnimator.Init()
 			return
 		end
 		local now = os.clock()
+		local serverNow = workspace:GetServerTimeNow()
 		local cameraPosition = camera.CFrame.Position
 		for _, model in ipairs(slimes:GetChildren()) do
 			local state = states[model]
@@ -762,14 +828,14 @@ function SlimeAnimator.Init()
 				states[model] = state
 			end
 			if state then
-				update(model, state, now, dt, cameraPosition)
+				update(model, state, now, serverNow, dt, cameraPosition)
 			end
 		end
 	end)
 end
 
 return SlimeAnimator
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX38"><Properties><string name="Name">UIController</string><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000029"><Properties><string name="Name">UIController</string><ProtectedString name="Source"><![CDATA[--[[
 	UIController (ModuleScript)
 	Emplacement : StarterPlayer > StarterPlayerScripts > Controllers > UIController
 
@@ -1086,7 +1152,8 @@ local function buildHUD()
 			DarkColor = C.RedDark,
 			Size = UDim2.fromOffset(120, 120),
 			AnchorPoint = Vector2.new(1, 1),
-			Position = UDim2.new(1, -28, 1, -40),
+			-- Au-dessus du bouton Saut tactile de Roblox (en bas à droite)
+			Position = UDim2.new(1, -40, 1, -210),
 			Radius = 60,
 		}, nil)
 		attack.AutoButtonColor = true
@@ -1094,14 +1161,27 @@ local function buildHUD()
 			icon(attack, "Attack", { Size = UDim2.fromOffset(64, 64), Position = UDim2.new(0.5, -32, 0, 14), ZIndex = 2 })
 			label(attack, { Text = "ATTAQUE", Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 82), ZIndex = 2 }, 2)
 		end
+		-- On suit le doigt qui a appuyé : s'il glisse hors du bouton avant d'être levé,
+		-- l'attaque s'arrête quand même (InputEnded global de UserInputService).
+		local activeInput = nil
 		attack.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+				activeInput = input
 				CombatController.SetHolding(true)
 			end
 		end)
+		local function release()
+			activeInput = nil
+			CombatController.SetHolding(false)
+		end
 		attack.InputEnded:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-				CombatController.SetHolding(false)
+				release()
+			end
+		end)
+		UserInputService.InputEnded:Connect(function(input)
+			if activeInput ~= nil and input == activeInput then
+				release()
 			end
 		end)
 	end
@@ -1127,6 +1207,10 @@ function UIController.Toast(message, color)
 	task.delay(3, function()
 		TweenService:Create(toast, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
 		TweenService:Create(text, TweenInfo.new(0.4), { TextTransparency = 1 }):Play()
+		local textStroke = text:FindFirstChildOfClass("UIStroke")
+		if textStroke then
+			TweenService:Create(textStroke, TweenInfo.new(0.4), { Transparency = 1 }):Play()
+		end
 		task.wait(0.45)
 		toast:Destroy()
 	end)
@@ -1145,6 +1229,10 @@ local function cashPop(amount)
 		Position = UDim2.new(0, 90, 1, -175),
 		TextTransparency = 1,
 	}):Play()
+	local popStroke = pop:FindFirstChildOfClass("UIStroke")
+	if popStroke then
+		TweenService:Create(popStroke, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1 }):Play()
+	end
 	task.delay(0.9, function()
 		pop:Destroy()
 	end)
@@ -1234,9 +1322,12 @@ local function buildPanel()
 	footer = create("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -40, 0, 56), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 20, 1, -14), ZIndex = 11 }, panel)
 end
 
+-- Vide un conteneur en gardant ses coins arrondis
 local function clearChildren(parent)
 	for _, child in ipairs(parent:GetChildren()) do
-		child:Destroy()
+		if not child:IsA("UICorner") then
+			child:Destroy()
+		end
 	end
 end
 
@@ -1816,7 +1907,7 @@ function UIController.Init()
 end
 
 return UIController
-]]></ProtectedString></Properties></Item></Item><Item class="LocalScript" referent="RBX40"><Properties><string name="Name">ClientMain</string><bool name="Disabled">false</bool><ProtectedString name="Source"><![CDATA[--[[
+]]></ProtectedString></Properties></Item></Item><Item class="LocalScript" referent="RBX0000002B"><Properties><string name="Name">ClientMain</string><bool name="Disabled">false</bool><ProtectedString name="Source"><![CDATA[--[[
 	ClientMain (LocalScript)
 	Emplacement : StarterPlayer > StarterPlayerScripts > ClientMain
 

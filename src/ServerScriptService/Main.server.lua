@@ -40,4 +40,4 @@ require(Services.SlimeService).Init()
 require(Services.CombatService).Init()
 require(Services.ConveyorService).Init()
 
-print("[SlimeEggs] Serveur prêt ✔")
+print("[SlimeEggs] Serveur prêt ✔  (version " .. require(ReplicatedStorage.Config.GameConfig).Version .. ")")

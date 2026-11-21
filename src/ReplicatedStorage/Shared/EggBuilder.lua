@@ -74,6 +74,8 @@ function EggBuilder.Build(rarityId, variantId, scale)
 
 	local model = Instance.new("Model")
 	model.Name = "Egg"
+	-- Le modèle arrive entier chez le client (StreamingEnabled)
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 
 	local height = EggBuilder.GetHeight(scale)
 	local hitbox = newPart("Hitbox", Vector3.new(2.3 * scale, height, 2.3 * scale), bodyColor, Enum.Material.SmoothPlastic, model)
@@ -114,7 +116,7 @@ function EggBuilder.Build(rarityId, variantId, scale)
 		elseif shell:IsA("Model") then
 			local _, modelSize = shell:GetBoundingBox()
 			local factor = height / math.max(modelSize.Y, 0.01)
-			shell:ScaleTo(factor)
+			shell:ScaleTo(shell:GetScale() * factor)
 			for _, part in ipairs(shell:GetDescendants()) do
 				if part:IsA("BasePart") then
 					part.Anchored = true

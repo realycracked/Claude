@@ -43,6 +43,9 @@ local function armRotation(rigType, angle, twist)
 end
 
 local function getTrail(character)
+	if not character then
+		return nil
+	end
 	local sword = character:FindFirstChild("Sword")
 	local blade = sword and sword:FindFirstChild("Blade")
 	return blade and blade:FindFirstChild("Trail")

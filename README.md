@@ -1,4 +1,8 @@
-# Slime Eggs – jeu Roblox complet (Luau)
+# Slime Eggs – jeu Roblox complet (Luau) · version 1.0.0
+
+> **Démarrage le plus rapide** : télécharge [`build/SlimeEggs.rbxlx`](build/SlimeEggs.rbxlx), ouvre-le
+> dans Roblox Studio (*File → Open from File…*), active *Game Settings → Security → Enable Studio
+> Access to API Services*, puis appuie sur **Play**.
 
 > Un jeu Roblox jouable, dans le style cartoon low poly de la capture de référence : on frappe des
 > **slimes** avec une **épée** pour gagner de l'argent, on achète des **œufs** sur un **tapis
@@ -69,7 +73,17 @@ DPS et rang juste dessous ; bouton rond **ATTAQUE** sur mobile.
 
 ## 2. Installation dans Roblox Studio
 
-### Méthode A – trois fichiers à importer (5 minutes, recommandée)
+### Méthode 0 – ouvrir le lieu complet (1 minute, la plus simple)
+
+1. Télécharge [`build/SlimeEggs.rbxlx`](build/SlimeEggs.rbxlx).
+2. Roblox Studio → **File → Open from File…** → choisis `SlimeEggs.rbxlx`. Tous les scripts sont
+   déjà à leur place, avec les dossiers `ReplicatedStorage > Assets > TreeModels / EggMeshes`
+   prêts à recevoir des modèles importés.
+3. **Home → Game Settings → Security → Enable Studio Access to API Services** → coché → Save
+   (Studio demande d'abord de publier le lieu : *File → Publish to Roblox*).
+4. **Play**. La map n'existe pas en mode édition : elle est générée au lancement.
+
+### Méthode A – trois fichiers à importer dans un lieu existant (5 minutes)
 
 1. Ouvre Roblox Studio → **New** → modèle **Baseplate**.
 2. Récupère les trois fichiers du dossier [`build/`](build/) du dépôt :
@@ -120,8 +134,9 @@ un lieu complet.
 ├── README.md                     ← ce fichier
 ├── CLAUDE.md                     ← contexte pour une session Claude Code (règles, choix en attente)
 ├── default.project.json          ← projet Rojo
-├── build/                        ← les 3 fichiers .rbxmx à importer (générés depuis src/)
+├── build/                        ← SlimeEggs.rbxlx (lieu complet) + 3 fichiers .rbxmx (générés depuis src/)
 ├── tools/build_rbxmx.py          ← regénère build/ : python3 tools/build_rbxmx.py
+├── tools/simulateur/             ← tests automatiques : joue une partie complète sans Studio
 ├── assets/
 │   ├── icons/                    ← 18 icônes PNG dessinées pour l'interface (+ _planche.png)
 │   └── models/                   ← modèles 3D fournis (arbres, œuf) avec leurs README et licences
@@ -169,11 +184,11 @@ un lieu complet.
 | `Services/DataService.lua` | chargement / sauvegarde DataStore avec réessais ; si le chargement échoue, profil vide **sans** sauvegarde (jamais d'écrasement) ; autosave, sauvegarde à la déconnexion et à la fermeture. |
 | `Services/RequestRouter.lua` | une seule RemoteFunction `Request(action, payload)` ; chaque service y enregistre ses actions ; anti-spam ; erreurs capturées. |
 | `Services/PlayerService.lua` | arrivée / départ, leaderstats, envoi du profil au client (`Push`), `AddCash` / `SpendCash`, rangs, actions `GetProfile` et `GoHome`. |
-| `Services/ConveyorService.lua` | fait apparaître / disparaître les œufs, pose le ProximityPrompt, vérifie l'achat (œuf non déjà vendu, distance, argent). |
+| `Services/ConveyorService.lua` | fait apparaître / disparaître les œufs, pose le ProximityPrompt, traite la requête `BuyEgg` (œuf non déjà vendu, distance, argent). |
 | `Services/InventoryService.lua` | `AddEgg`, `EquipEgg`, `UnequipEgg`, `EquipBest`, `SellEgg`, `SellUnequipped` ; limite d'équipement selon le rang. |
 | `Services/ShopService.lua` | `BuySword`, `EquipSword`, `BuyEffect`, `EquipEffect`. |
 | `Services/CompanionService.lua` | crée les modèles 3D des œufs équipés dans `Workspace.Companions.<Joueur>`. |
-| `Services/SlimeService.lua` | apparition dans les zones, sauts, points de vie, mort, **récompenses réparties au prorata des dégâts**, réapparition. |
+| `Services/SlimeService.lua` | apparition dans les zones, choix des sauts (annoncés aux clients), points de vie, mort, **récompenses réparties au prorata des dégâts**, réapparition. |
 | `Services/CombatService.lua` | reçoit `Attack`, vérifie cadence / portée / cible, applique les dégâts, fait attaquer les œufs équipés pendant le combat. |
 | `Builders/MapBuilder.lua` | sol, chemins, zones + panneaux, arbres (5 styles), rochers, buissons, fleurs, barrière + murs invisibles, nuages, tapis, spawn, lumière. |
 | `Builders/SlimeBuilder.lua` | modèle 3D d'un slime d'après sa catégorie et son `Look`, barre de vie. |
@@ -188,10 +203,10 @@ un lieu complet.
 | `Controllers/UIController.lua` | **toute l'interface** par script : HUD, panneaux (Bag, Shop, Sell, Index, Ranks), confirmations, toasts, bouton ATTAQUE, mise à l'échelle PC / mobile. |
 | `Controllers/CombatController.lua` | clic / bouton tactile → slime le plus proche à portée → animation → `Attack:FireServer`. Anime aussi les coups des autres joueurs. |
 | `Controllers/CombatVFX.lua` | animation du bras (Motor6D), traînée, impacts (particules + lumière), nombres de dégâts, aperçu d'effet. Plus intense à chaque palier de DPS. |
-| `Controllers/ConveyorController.lua` | position des œufs du tapis d'après l'heure serveur (fluide et identique pour tous), lamelles du tapis. |
+| `Controllers/ConveyorController.lua` | position des œufs du tapis d'après l'heure serveur (fluide et identique pour tous), lamelles du tapis, envoi de la demande d'achat quand le prompt est déclenché. |
 | `Controllers/CompanionController.lua` | suivi fluide + flottement des œufs de tous les joueurs, charge visuelle lors d'une attaque. |
 | `Controllers/EggAnimator.lua` | fait tourner les éclats en orbite autour des œufs. |
-| `Controllers/SlimeAnimator.lua` | respiration, clignement, flash + compression au coup, rétrécissement à la mort. |
+| `Controllers/SlimeAnimator.lua` | arc des sauts annoncés par le serveur, respiration, clignement, flash + compression au coup, écrasement à l'atterrissage, rétrécissement à la mort. |
 | `Controllers/DecorController.lua` | dérive des nuages. |
 
 ---
@@ -215,7 +230,8 @@ l'interface se redessine à partir de cette copie.
 ### Achat d'un œuf sur le tapis
 
 ```
-ProximityPrompt déclenché
+ProximityPrompt déclenché chez le client (E ou bouton tactile)
+ → ConveyorController envoie Request("BuyEgg", { egg = modèle })
  → ConveyorService.tryBuy : l'œuf passe immédiatement "Sold = true" (premier arrivé)
  → vérifications : profil chargé, personnage présent, distance recalculée d'après l'heure
    d'apparition, argent suffisant (sinon : "Sold = false" + message)
@@ -223,8 +239,10 @@ ProximityPrompt déclenché
  → CompanionService.Refresh (le compagnon apparaît) → PlayerService.Push (interface à jour)
 ```
 
-Deux joueurs qui appuient en même temps : un seul l'obtient, l'autre lit « Trop tard, cet œuf
-vient d'être acheté ! ».
+Les œufs ne bougent que chez les clients (le serveur connaît leur position par le calcul) :
+c'est pour cela que la demande d'achat part du client et que le serveur revérifie tout.
+`tryBuy` ne fait aucune pause et détruit l'œuf aussitôt : deux joueurs qui appuient en même
+temps ne peuvent pas l'obtenir tous les deux, l'autre lit « Trop tard, cet œuf vient d'être acheté ! ».
 
 ### Coup d'épée
 
@@ -264,9 +282,12 @@ interpolation, flottement) : aucun trafic réseau pour le suivi.
 
 ### Slimes
 
-Le serveur fait sauter les slimes vers un point aléatoire de leur zone et gère PV / mort /
-réapparition. Les animations (respiration, clignement, flash du coup, mort) sont jouées par le
-client `SlimeAnimator` en lisant les attributs `Health` et `Alive` du modèle.
+Le serveur choisit le prochain saut de chaque slime et l'annonce par des attributs
+(`HopFrom`, `HopTo`, `HopStart`) ; il ne déplace le modèle qu'une fois, à l'atterrissage. Il gère
+aussi PV / mort / réapparition. Le client `SlimeAnimator` dessine l'arc du saut, la respiration,
+le clignement, le flash et l'écrasement des coups, l'écrasement à l'atterrissage et la mort, en
+lisant ces attributs ainsi que `Health` et `Alive`. Résultat : presque aucun trafic réseau, même
+avec beaucoup de slimes.
 
 À la mort, la récompense est **répartie au prorata des dégâts** de chaque participant (minimum
 1 $), une seule fois (drapeau `Alive`). Elle compte pour le rang ; les ventes d'œufs non.
@@ -381,8 +402,11 @@ Le détail avec les résultats attendus est dans [`docs/02-etapes-et-tests.md`](
 
 1. Modifie les fichiers dans `src/` (ou directement dans Studio, puis recopie dans `src/`).
 2. Vérifie la syntaxe sans Studio : `stylua --check <fichier>` (StyLua lit le Luau).
-3. Regénère les fichiers d'import : `python3 tools/build_rbxmx.py` → `build/`.
-4. Réimporte dans Studio (ou laisse Rojo synchroniser) et rejoue les tests de la section 7.
+3. Lance les tests automatiques : `python3 tools/simulateur/run.py` (une partie complète est jouée
+   dans 4 configurations ; installe d'abord `lupa` avec `python3 -m pip install lupa`).
+   Détails dans [`tools/simulateur/README.md`](tools/simulateur/README.md).
+4. Regénère les fichiers Roblox : `python3 tools/build_rbxmx.py` → `build/`.
+5. Réimporte dans Studio (ou laisse Rojo synchroniser) et rejoue les tests de la section 7.
 
 Conventions : réglages uniquement dans `Config/` ; textes du jeu en français ; noms des boutons
 du HUD en anglais comme la capture ; jamais de calcul de dégâts ou d'argent côté client ;
@@ -408,15 +432,32 @@ Plus de cas dans [`docs/04-depannage.md`](docs/04-depannage.md).
 
 ---
 
-## 10. Choix visuels en attente et idées de suite
+## 10. Version 1.0.0, réglages visuels et idées de suite
 
-**À choisir par le propriétaire du jeu** (des rendus 3D lettrés ont été fournis) :
+### Ce que contient la version finale 1.0.0
 
-- Tronc d'arbre : **T1** lisse effilé, **T2** écorce striée + nœud + racines (actuel), **T3** tordu.
+- Lieu complet `build/SlimeEggs.rbxlx` à ouvrir directement dans Studio.
+- Achat des œufs par requête vérifiée par le serveur (les œufs ne bougent que chez les clients).
+- Sauts des slimes dessinés côté client : beaucoup moins de trafic réseau, mouvement fluide,
+  étirement en l'air, écrasement à l'atterrissage, bas du slime collé au sol.
+- Profil inutilisable tant que la sauvegarde n'est pas chargée (rien ne peut être perdu).
+- Épée qui attend le chargement de l'avatar et se ressoude si la main est remplacée.
+- Compatibilité StreamingEnabled : slimes et œufs envoyés entiers, compagnons et nuages toujours
+  présents.
+- Bouton ATTAQUE tactile au-dessus du bouton Saut, qui s'arrête si le doigt glisse.
+- Corrections visuelles : racines d'arbres, chemins qui ne scintillent plus, contours des
+  messages qui s'effacent, coins arrondis des panneaux conservés.
+- Tests automatiques (`tools/simulateur/`) : 439 vérifications sur 4 configurations, toutes vertes.
+
+### Réglages visuels (une ligne à changer)
+
+Les valeurs par défaut sont celles recommandées ; des rendus 3D lettrés ont été fournis pour choisir :
+
+- Tronc d'arbre : **T1** lisse effilé, **T2** écorce striée + nœud + racines (**par défaut**), **T3** tordu.
   → `MapConfig.TrunkStyle = "Smooth" | "Bark" | "Twisted"`.
-- Style d'œuf généré : **A** lisse (actuel), **B** deux tons, **C** facetté, **D** blocs.
+- Style d'œuf généré : **A** lisse (**par défaut**), **B** deux tons, **C** facetté, **D** blocs.
   → `EggConfig.Style = "Smooth" | "TwoTone" | "Faceted" | "Blocks"`.
-- Arbres : A et B retenus (`MapConfig.TreeStyles = { "A", "B" }`).
+- Arbres : A et B (`MapConfig.TreeStyles = { "A", "B" }`) ; C, D et E sont aussi disponibles.
 
 **Idées de suite** (non faites, à demander) : tutoriel guidé pour les nouveaux joueurs, codes
 promo, quêtes journalières, zones supplémentaires, boutique Robux (passes), classement global,

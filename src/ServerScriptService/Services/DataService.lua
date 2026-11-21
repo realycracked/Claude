@@ -87,13 +87,16 @@ function DataService.Init()
 	end)
 end
 
--- Charge le profil (bloquant). Retourne la session { Data, Loaded }.
+-- Charge le profil (bloquant). Retourne la session { Data, Loaded, Ready }.
+-- Tant que Ready est faux, DataService.Get renvoie nil : aucune action (combat, achat...)
+-- ne peut modifier un profil provisoire qui serait ensuite remplacé par la sauvegarde.
 function DataService.Load(player)
-	local session = { Data = defaultProfile(), Loaded = false }
+	local session = { Data = defaultProfile(), Loaded = false, Ready = false }
 	sessions[player] = session
 
 	if not store then
 		warn("[DataService] Pas de DataStore : " .. player.Name .. " joue sans sauvegarde.")
+		session.Ready = true
 		return session
 	end
 
@@ -120,12 +123,16 @@ function DataService.Load(player)
 	else
 		warn("[DataService] Sauvegarde DÉSACTIVÉE pour " .. player.Name .. " (chargement impossible).")
 	end
+	session.Ready = true
 	return session
 end
 
 function DataService.Get(player)
 	local session = sessions[player]
-	return session and session.Data or nil
+	if not session or not session.Ready then
+		return nil
+	end
+	return session.Data
 end
 
 function DataService.IsLoaded(player)

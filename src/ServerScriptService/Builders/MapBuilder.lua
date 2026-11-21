@@ -98,10 +98,11 @@ end
 
 local function buildPaths(map)
 	local paths = folder("Paths", map)
+	-- Hauteurs légèrement différentes pour éviter le scintillement des surfaces superposées
 	newPart("MainPath", Vector3.new(12, 0.2, 480), CFrame.new(0, 0.1, -160), PATH_COLOR, Enum.Material.SmoothPlastic, paths)
 	local conveyor = GameConfig.Conveyor
-	newPart("ConveyorPath", Vector3.new(conveyor.Length + 16, 0.2, conveyor.Width + 16), CFrame.new(conveyor.Center + Vector3.new(0, 0.1, 0)), PATH_COLOR, Enum.Material.SmoothPlastic, paths)
-	newPart("SpawnPlaza", Vector3.new(40, 0.2, 30), CFrame.new(GameConfig.SpawnPosition.X, 0.1, GameConfig.SpawnPosition.Z), PATH_COLOR, Enum.Material.SmoothPlastic, paths)
+	newPart("ConveyorPath", Vector3.new(conveyor.Length + 16, 0.24, conveyor.Width + 16), CFrame.new(conveyor.Center + Vector3.new(0, 0.12, 0)), PATH_COLOR, Enum.Material.SmoothPlastic, paths)
+	newPart("SpawnPlaza", Vector3.new(40, 0.24, 30), CFrame.new(GameConfig.SpawnPosition.X, 0.12, GameConfig.SpawnPosition.Z), PATH_COLOR, Enum.Material.SmoothPlastic, paths)
 end
 
 local function buildZones(map)
@@ -113,7 +114,7 @@ local function buildZones(map)
 		local disc = newPart("Zone_" .. def.Id, Vector3.new(0.3, diameter, diameter), CFrame.new(center.X, 0.15, center.Z) * UPRIGHT, color, Enum.Material.SmoothPlastic, zones)
 		disc.Shape = Enum.PartType.Cylinder
 		-- Anneau de bordure (disque légèrement plus grand et plus foncé, dessous)
-		local ring = newPart("ZoneRing_" .. def.Id, Vector3.new(0.2, diameter + 3, diameter + 3), CFrame.new(center.X, 0.1, center.Z) * UPRIGHT, color:Lerp(Color3.new(0, 0, 0), 0.25), Enum.Material.SmoothPlastic, zones)
+		local ring = newPart("ZoneRing_" .. def.Id, Vector3.new(0.26, diameter + 3, diameter + 3), CFrame.new(center.X, 0.13, center.Z) * UPRIGHT, color:Lerp(Color3.new(0, 0, 0), 0.25), Enum.Material.SmoothPlastic, zones)
 		ring.Shape = Enum.PartType.Cylinder
 
 		-- Panneau
@@ -224,9 +225,10 @@ local function buildTrunk(model, position, rng, scale, yaw, height, style)
 		local angle = yaw + r * (math.pi * 2 / rootCount) + rng:NextNumber(-0.3, 0.3)
 		local radial = Vector3.new(math.cos(angle), 0, math.sin(angle))
 		local rotation = CFrame.Angles(0, -angle + math.rad(90), 0)
-		local big = newPart("Root", Vector3.new(0.8, 0.8, 2.0) * scale, CFrame.new(position + radial * 1.5 * scale + Vector3.new(0, 0.35 * scale, 0)) * rotation * CFrame.Angles(math.rad(-18), 0, 0), bark, Enum.Material.SmoothPlastic, model)
+		-- +Z de "rotation" pointe vers l'extérieur : angle positif = la racine descend en s'éloignant
+		local big = newPart("Root", Vector3.new(0.8, 0.8, 2.0) * scale, CFrame.new(position + radial * 1.5 * scale + Vector3.new(0, 0.35 * scale, 0)) * rotation * CFrame.Angles(math.rad(18), 0, 0), bark, Enum.Material.SmoothPlastic, model)
 		big.CanCollide = false
-		local small = newPart("Root", Vector3.new(0.45, 0.4, 1.3) * scale, CFrame.new(position + radial * 2.9 * scale + Vector3.new(0, 0.15 * scale, 0)) * rotation * CFrame.Angles(math.rad(-8), 0, 0), bark, Enum.Material.SmoothPlastic, model)
+		local small = newPart("Root", Vector3.new(0.45, 0.4, 1.3) * scale, CFrame.new(position + radial * 2.9 * scale + Vector3.new(0, 0.15 * scale, 0)) * rotation * CFrame.Angles(math.rad(8), 0, 0), bark, Enum.Material.SmoothPlastic, model)
 		small.CanCollide = false
 	end
 	return point, bark
@@ -377,6 +379,14 @@ local function buildTree(parent, position, rng)
 	local external = externalTreeModels()
 	if external then
 		local clone = external[rng:NextInteger(1, #external)]:Clone()
+		for _, part in ipairs(clone:GetDescendants()) do
+			if part:IsA("BasePart") then
+				part.Anchored = true
+			end
+		end
+		if clone:IsA("Model") then
+			clone:ScaleTo(clone:GetScale() * rng:NextNumber(0.85, 1.25))
+		end
 		clone:PivotTo(CFrame.new(position) * CFrame.Angles(0, yaw, 0))
 		clone.Parent = model
 		return model
@@ -541,6 +551,8 @@ local function buildClouds(map)
 	for i = 1, conf.Count do
 		local model = Instance.new("Model")
 		model.Name = "Cloud"
+		-- Toujours présent chez le client, même loin du joueur (StreamingEnabled)
+		model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 		local scale = rng:NextNumber(0.8, 1.8)
 		local puffs = rng:NextInteger(3, 5)
 		local baseCFrame = CFrame.new()

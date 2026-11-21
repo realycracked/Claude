@@ -79,16 +79,31 @@ function PlayerService.SpendCash(player, amount)
 	return true
 end
 
-local function onCharacterAdded(player, character)
+local function attachSword(player, character)
 	local profile = DataService.Get(player)
-	if not profile then
-		return
-	end
-	character:WaitForChild("HumanoidRootPart", 10)
-	task.wait(0.2) -- laisse le personnage finir de se charger
-	if character.Parent then
+	if profile and character.Parent then
 		SwordBuilder.Attach(character, profile.EquippedSword, profile.EquippedEffect)
 	end
+end
+
+local function onCharacterAdded(player, character)
+	character:WaitForChild("HumanoidRootPart", 10)
+	-- L'apparence de l'avatar peut remplacer les parties du corps juste après l'apparition :
+	-- on attend qu'elle soit chargée (5 s maximum).
+	local start = os.clock()
+	while not player:HasAppearanceLoaded() and os.clock() - start < 5 do
+		task.wait(0.1)
+	end
+	task.wait(0.1)
+	attachSword(player, character)
+
+	-- Si la main est remplacée plus tard (changement d'apparence), on ressoude l'épée.
+	character.ChildAdded:Connect(function(child)
+		if child.Name == "RightHand" or child.Name == "Right Arm" then
+			task.wait(0.1)
+			attachSword(player, character)
+		end
+	end)
 end
 
 local function onPlayerAdded(player)
